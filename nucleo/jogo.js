@@ -24,6 +24,9 @@
   /* ---------- tema e modo ---------- */
   const Peles = window.Peles = window.Peles || {}, MODOS = ['claro', 'escuro'];
   const url = new URLSearchParams(location.search), sistema = window.matchMedia('(prefers-color-scheme: dark)');
+  /* forma do palco: em pé (celular) ou deitado (computador). A mesma consulta está em nucleo/base.css. */
+  const deitado = window.matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)'), forma = () => { document.body.dataset.forma = deitado.matches ? 'largo' : 'alto'; };
+  forma(); deitado.addEventListener('change', forma);
   const visita = { tema: url.get('tema'), modo: url.get('modo') }; // vale só para esta visita, na frente do que está gravado
   const lido = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const grava = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } };

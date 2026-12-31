@@ -1,0 +1,18 @@
+{
+  "name": "boca-a-boca",
+  "private": true,
+  "description": "Telefone sem fio falado: jogo de festa.",
+  "scripts": {
+    "servir": "node ferramentas/servidor.js",
+    "teste": "node testes/tudo.js",
+    "teste:regras": "node testes/regras.js",
+    "teste:partida": "node testes/partida.js",
+    "teste:sala": "node testes/sala.js",
+    "teste:queda": "node testes/queda.js",
+    "teste:publicado": "node testes/publicado.js",
+    "capturas": "node testes/capturas.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

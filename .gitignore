@@ -1,0 +1,6 @@
+_antigo/
+certificado/
+node_modules/
+*.pem
+testes/saida/
+*.log

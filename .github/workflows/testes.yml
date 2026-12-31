@@ -1,0 +1,43 @@
+# Roda os testes em todo pull request: o servidor de salas (com a mesma compilação do deploy) e o jogo no navegador.
+name: testes
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  servidor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash servidor/deploy/constroi.sh
+
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Os testes de navegador sobem este binário.
+      - name: Compila o servidor de salas
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          cargo build --locked --release --manifest-path servidor/Cargo.toml
+          echo "BB_SERVIDOR=$GITHUB_WORKSPACE/servidor/target/release/boca-a-boca" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run teste

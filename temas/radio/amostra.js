@@ -5,6 +5,9 @@
   const nomeTela = q.get('tela') || 'inicio', n = Math.max(3, Math.min(8, num('n', 5))), cego = q.get('cego') === '1', parado = q.get('parado') === '1';
   document.body.dataset.modo = q.get('modo') || (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro');
 
+  const deitado = matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)'), forma = () => { document.body.dataset.forma = deitado.matches ? 'largo' : 'alto'; }; // como no núcleo
+  forma(); deitado.addEventListener('change', forma);
+
   const jog = ['Bia', 'Caio', 'Duda', 'Léo', 'Maluzinha', 'Nico', 'Rafaelzão', 'Tetê'].slice(0, n).map((nome, k) => ({ nome, k }));
   const TONS = ['sussurrando', 'bravo', 'cantando ópera', 'narrador de futebol', 'robô', 'chorando', 'com sono', 'fofoqueiro', 'vilão de novela'];
   const FITAS = n > 5

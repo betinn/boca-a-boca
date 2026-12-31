@@ -13,7 +13,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2',
   '.wav': 'audio/wav', '.webm': 'audio/webm', '.ico': 'image/x-icon' };
 // só o que é do jogo sai pela rede: a chave do certificado e o histórico do git ficam de fora
-const PUBLICO = /^(index\.html|robots\.txt|sitemap\.xml|nucleo|temas|fontes|dados)$/i;
+const PUBLICO = /^(index\.html|robots\.txt|sitemap\.xml|previa\.png|nucleo|temas|fontes|dados)$/i;
 const SALA = /^\/[A-Za-z]{4,5}-?[0-9]{3}\/?$/; // endereço de sala (/PATO-482): entrega o jogo, que lê o código
 // a mesma política do site publicado (servidor/deploy/Caddyfile): o que ela barra lá tem de falhar aqui
 const POLITICA = "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";

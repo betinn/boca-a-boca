@@ -1,0 +1,47 @@
+# Exemplo do bloco do site. O log de acesso usa o snippet "registro" do servidor.
+# Só /ws chega ao servidor de salas; /saude e /versao ficam em 127.0.0.1.
+bocaaboca.rascunhos.app {
+	import registro bocaaboca
+	encode zstd gzip
+
+	# Endereço de sala (/PATO-482, pato-482, pato482): entrega o jogo, que lê o código do endereço.
+	# O código não vai para o log, nem direto nem pelo Referer dos outros arquivos (no-referrer abaixo).
+	@sala path_regexp ^/[A-Za-z]{4,5}-?[0-9]{3}/?$
+	log_skip @sala
+	rewrite @sala /index.html
+
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' wss://bocaaboca.rascunhos.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Strict-Transport-Security "max-age=31536000"
+		Cache-Control "no-cache"
+		-Server
+	}
+
+	handle /ws {
+		reverse_proxy 127.0.0.1:5120 {
+			# Recarregar o Caddy não derruba partida em curso.
+			stream_close_delay 10m
+		}
+	}
+
+	# O pacote do deploy traz o servidor nesta pasta. O deploy a tira daqui, e ela nunca é servida.
+	handle /.servidor* {
+		error 404
+	}
+	handle {
+		root * /srv/rascunhos/bocaaboca
+		file_server
+	}
+
+	handle_errors {
+		header {
+			X-Content-Type-Options "nosniff"
+			Cache-Control "no-store"
+			-Server
+		}
+		respond {err.status_code}
+	}
+}

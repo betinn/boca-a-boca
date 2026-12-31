@@ -44,10 +44,10 @@ jobs:
           set -euo pipefail
           # Só o que o jogo serve. A pasta raiz do pacote some na extração.
           mkdir ../bocaaboca
-          cp -r index.html nucleo temas fontes dados ../bocaaboca/
+          cp -r index.html robots.txt sitemap.xml nucleo temas fontes dados ../bocaaboca/
           find ../bocaaboca -name '*.md' -delete
           rm ../bocaaboca/dados/vetores-regras.json
-          for f in index.html nucleo/jogo.js temas/radio/pele.js temas/bocao/pele.js dados/frases.json; do test -s "../bocaaboca/$f"; done
+          for f in index.html robots.txt sitemap.xml nucleo/jogo.js temas/radio/pele.js temas/bocao/pele.js dados/frases.json; do test -s "../bocaaboca/$f"; done
           # O deploy no servidor tira esta pasta antes de a página ir ao ar.
           install -D -m 755 "$RUNNER_TEMP/boca-a-boca" ../bocaaboca/.servidor/boca-a-boca
           echo "$VERSAO" > ../bocaaboca/VERSAO

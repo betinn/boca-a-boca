@@ -133,3 +133,23 @@ Só quem cuida do núcleo altera este arquivo. Toda alteração depois da primei
 - O modo sala e a primeira tela (`inicio`) estão em `CONTRATO-SALAS.md`. O seletor de tema e a Demonstração foram para lá.
 - Toda tela recebe `d.manda` (`true` no modo de um celular só).
 - O `index.html` usa endereços a partir da raiz do site (`/nucleo/...`), porque a página também abre em `/PATO-482`. Nada de script ou estilo embutido: a CSP de produção só aceita arquivo do próprio site (atributo `style` pode).
+
+### 2026-12-31: forma do palco (celular em pé × computador deitado)
+
+O núcleo põe `body[data-forma]`, sempre presente, e troca sozinho quando a janela muda:
+
+- `alto`: o palco de sempre, em pé, com no máximo 480px de largura e `1em = 10px` em 384px.
+- `largo`: janela com pelo menos 900px de largura e proporção de pelo menos 5:4. O palco ocupa a
+  janela inteira e `1em = 10px` numa janela de 1280 × 720 (a conta usa a menor das duas medidas,
+  então o desenho de 128em × 72em sempre cabe; sobra para os lados ou para baixo conforme a janela).
+
+Regras para a pele:
+
+- No `largo` a tela não é o celular esticado nem o celular centrado com barras: é outro arranjo,
+  que usa a largura (duas colunas, palco ao lado dos controles, lista em grade).
+- O arranjo sai só do CSS, em `body[data-forma=largo]`. O HTML, os ganchos e a visão são os mesmos.
+  A pele pode acrescentar elementos só de enfeite, sem gancho.
+- A forma pode trocar com a tela montada (girar o tablet, redimensionar a janela): nada pode
+  depender de medida tirada na montagem sem refazer em `quadro`.
+- O fundo da pele cobre a janela toda nas duas formas, sem faixa lisa dos lados.
+- O `alto` não muda de aparência com esta mudança.

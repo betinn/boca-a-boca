@@ -14,6 +14,8 @@
   const calmo = () => menosMovimento.matches;
   // maior letra (em em) que faz o texto caber na largura pedida, na fonte de título
   const tam = (txt, max, larg) => Math.min(max, larg / (Math.max(1, txt.length) * 0.6)).toFixed(2) + 'em';
+  /* letra do celular e, em --fl, a do computador (o CSS escolhe em body[data-forma=largo]) */
+  const tamanhos = (alto, largo) => `font-size:${alto};--fl:${largo}`;
   const reanima = (el, classe) => { el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); };
 
   /* ---------- as 8 bocas (uma por lugar) ----------
@@ -182,6 +184,8 @@
 
   /* ---------- pedaços de tela ---------- */
   const FUNDO = '<div class="bo-fundo" aria-hidden="true"><i></i><i></i></div>';
+  // enfeite só do computador: a bocona aberta onde a turma fica dentro
+  const GOELAO = `<div class="bo-goelao" aria-hidden="true"><div class="bo-dentao">${[3.5, 2.5, 1.5, 0.5, 0.5, 1.5, 2.5, 3.5].map((k) => `<i style="--k:${k}"></i>`).join('')}</div><div class="bo-linguao"></div></div>`;
   const cta = (acao, txt, mais) => `<button class="bo-cta" type="button" data-acao="${acao}"${mais || ''}><span>${txt}</span></button>`;
   const quem = (j) => `<span class="bo-quem k${j.k}">${mini(j.k)}<b>${esc(j.nome)}</b></span>`;
   const BICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M8 5.2v13.6a1.4 1.4 0 0 0 2.1 1.2l11-6.8a1.4 1.4 0 0 0 0-2.4l-11-6.8A1.4 1.4 0 0 0 8 5.2z"/><rect class="q" x="5.5" y="5.5" width="13" height="13" rx="3"/></svg>';
@@ -246,9 +250,9 @@
   function sala(r, d) {
     const rede = !!d.sala, dono = manda(d);
     r.classList.toggle('rede', rede);
-    r.innerHTML = `${FUNDO}
+    r.innerHTML = `${FUNDO}${GOELAO}
       ${rede ? `<header class="bo-cab"><h1 class="bo-marca">Boca a Boca</h1><button type="button" class="bo-leve" data-acao="sair">Sair</button></header>
-      <button class="bo-chama" type="button" data-acao="copiar"><small>sala</small><b style="font-size:${tam(d.codigo, 5.6, 27)}">${esc(d.codigo)}</b><span>${esc(d.link)}</span><i>convidar</i></button>`
+      <button class="bo-chama" type="button" data-acao="copiar"><small>sala</small><b style="${tamanhos(tam(d.codigo, 5.6, 27), tam(d.codigo, 8, 28))}">${esc(d.codigo)}</b><span>${esc(d.link)}</span><i>convidar</i></button>`
       : LOGO}
       <div class="bo-lugares">${d.lugares.map(() => `<div class="bo-lugar">${VAGA}</div>`).join('')}</div>
       <p class="bo-conta"><b>0</b>/${d.max}</p>
@@ -282,7 +286,7 @@
   const VISTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.5 4.5 9-10"/></svg>';
   function aguarde(r, d) {
     const fazendo = { gravar: 'gravando', palpite: 'escrevendo', voto: 'votando' }[d.motivo] || 'falta';
-    r.innerHTML = `${FUNDO}
+    r.innerHTML = `${FUNDO}${GOELAO}
       <header class="bo-cab"><span class="bo-num">${{ gravar: 'gravação', palpite: 'palpites', voto: 'votos' }[d.motivo] || ''}</span><span class="bo-num prontos"></span></header>
       <h2 class="bo-tit" role="status"></h2><div class="bo-turma"></div>
       ${manda(d) ? cta('seguir', 'Seguir sem esperar') : `<p class="bo-esp"><b>${esc(d.quemManda || 'O dono')}</b> pode seguir sem esperar</p>`}`;
@@ -336,7 +340,7 @@
     r.classList.add('k' + j.k);
     r.innerHTML = `<div class="bo-goela" aria-hidden="true"><div class="bo-dentao">${[0, 1, 2, 3, 4, 5].map((n) => `<i style="--k:${Math.abs(n - 2.5)}"></i>`).join('')}</div><div class="bo-linguao"></div></div>
       <p class="bo-peq">passe o celular para</p><div class="bo-cara"></div>
-      <h2 class="bo-nomao" style="font-size:${tam(j.nome, 8.4, 29.5)}">${esc(j.nome)}</h2>
+      <h2 class="bo-nomao" style="${tamanhos(tam(j.nome, 8.4, 29.5), tam(j.nome, 14, 48))}">${esc(j.nome)}</h2>
       <span class="bo-etq">${{ gravar: 'hora de gravar', palpitar: 'hora do palpite', votar: 'hora do voto' }[d.motivo] || ''}</span>
       ${cta('peguei', 'Peguei')}`;
     const b = boca(j.k); b.ble = 0.5; $('.bo-cara', r).appendChild(b.el);
@@ -346,8 +350,8 @@
   /* ---------- TODO MUNDO JUNTO: as bocas em volta do celular ---------- */
   function junto(r, d) {
     const n = d.jogadores.length;
-    r.innerHTML = `${FUNDO}<div class="bo-volta${n < 5 ? ' poucos' : ''}">${d.jogadores.map((j, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / (n === 4 ? 4 / 3 : 2); return `<span class="k${j.k}" style="left:${(50 + Math.cos(a) * 36).toFixed(1)}%;top:${(50 + sen(a) * (n === 3 && sen(a) > 0 ? 66 : 40)).toFixed(1)}%;--k:${i}"></span>`; }).join('')}
-      <div class="bo-centro"><p class="bo-peq">celular no meio</p><h2>Todo<br>mundo</h2></div></div>${cta('junto', esc(d.botao))}`;
+    r.innerHTML = `${FUNDO}${GOELAO}<div class="bo-volta${n < 5 ? ' poucos' : ''}">${d.jogadores.map((j, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / (n === 4 ? 4 / 3 : 2); return `<span class="k${j.k}" style="left:${(50 + Math.cos(a) * 36).toFixed(1)}%;top:${(50 + sen(a) * (n === 3 && sen(a) > 0 ? 66 : 40)).toFixed(1)}%;--k:${i}"></span>`; }).join('')}
+      <div class="bo-centro"><p class="bo-peq">celular no meio</p><h2>Todo <br>mundo</h2></div></div>${cta('junto', esc(d.botao))}`;
     const bs = $$('.bo-volta>span', r).map((s, i) => { const b = boca(d.jogadores[i].k); s.appendChild(b.el); return b; });
     return { quadro(dt, t) { bs.forEach((b) => tagarela(b, dt, t, 0.8)); } };
   }
@@ -355,16 +359,16 @@
   /* ---------- GRAVAÇÃO: a boca é o botão; a dentadura perde um dente a cada fatia do tempo ---------- */
   const NDENTES = 12;
   function gravar(r, d) {
-    const j = d.jogador, p = d.pedaco, txt = p.txt.trim();
+    const j = d.jogador, p = d.pedaco, txt = p.txt.trim(), maior = txt.split(' ').reduce((m, w) => (w.length > m.length ? w : m), '');
     r.classList.add('k' + j.k); r.dataset.tom = p.tom;
     r.innerHTML = `${FUNDO}
       <header class="bo-cab">${quem(j)}<span class="bo-pts" aria-label="pedaço ${d.i + 1} de ${d.total}">${Array.from({ length: d.total }, (_, n) => `<i class="${n < d.i ? 'f' : n === d.i ? 'a' : ''}"></i>`).join('')}</span></header>
       <div class="bo-ler"><p class="bo-peq">leia em voz alta</p>
-        <div class="bo-pedaco" style="font-size:${tam(txt, 9.6, 33)}">${txt.split(' ').map((w, n) => `<span style="--k:${n}">${esc(w)}</span>`).join(' ')}</div>
+        <div class="bo-pedaco" style="${tamanhos(tam(txt, 9.6, 33), tam(maior, 11, 50))}">${txt.split(' ').map((w, n) => `<span style="--k:${n}">${esc(w)}</span>`).join(' ')}</div>
         <span class="bo-etq">${esc(p.tom)}</span></div>
       <div class="bo-dentadura" aria-hidden="true">${'<i></i>'.repeat(NDENTES)}</div>
       <button class="bo-rec" type="button" data-acao="rec" aria-label="Gravar"><span class="bo-bolha"></span><span class="bo-corpo"></span><span class="bo-part"></span></button>
-      <div class="bo-baixo"><p class="bo-acao"><span class="p">toque e fale</span><span class="g">${virgula(d.dur)}</span><span class="v">não ouvi, fale de novo</span></p>
+      <div class="bo-baixo"><p class="bo-acao"><span class="p"><i class="bo-al">toque</i><i class="bo-la">clique</i> e fale</span><span class="g">${virgula(d.dur)}</span><span class="v">não ouvi, fale de novo</span></p>
         <div class="bo-bts"><button type="button" data-acao="ouvir">Ouvir</button><button type="button" data-acao="denovo">De novo</button><button type="button" class="pri" data-acao="proximo">${d.ultimo ? 'Pronto' : 'Próximo'}</button></div></div>`;
     const b = boca(j.k, { palco: true }), corpo = $('.bo-corpo', r), ds = $$('.bo-dentadura i', r), conta = $('.bo-acao .g', r), rec = $('.bo-rec', r), part = $('.bo-part', r), T = TONS[p.tom] || COMUM;
     corpo.appendChild(b.el);
@@ -422,15 +426,16 @@
         ${d.fora ? `<span class="bo-fora k${d.fora.k}">de fora: <b>${esc(d.fora.nome)}</b></span>` : ''}
       </div>
       <div class="bo-falas" style="--f:${d.cego ? 2.7 : Math.min(3.5, 3.5 * Math.sqrt(40 / letras)).toFixed(2)}em">${d.pedacos.map((p) => `<span class="bo-pc k${p.jogador.k}">${d.cego ? Array(prende(Math.round((p.fim - p.ini) / 0.7), 1, 2)).fill('blá').join(' ') : esc(p.txt.trim())}</span>`).join('')}</div>
-      ${d.cego ? '' : `<p class="bo-frase" style="font-size:${prende(4.4 * Math.sqrt(34 / d.texto.length), 2.6, np > 5 ? 3.1 : 4.6).toFixed(2)}em">${costura(d.texto, d.pedacos)}</p>
+      ${d.cego ? '' : `<p class="bo-frase" style="${tamanhos(prende(4.4 * Math.sqrt(34 / d.texto.length), 2.6, np > 5 ? 3.1 : 4.6).toFixed(2) + 'em', Math.max(Math.min(8.4, 172 / d.texto.length), Math.min(5, 310 / d.texto.length)).toFixed(2) + 'em')}">${costura(d.texto, d.pedacos)}</p>
       <div class="bo-palps">${d.palpites.map((x, i) => `<div class="bo-pl k${x.jogador.k}" style="--k:${i}">${mini(x.jogador.k, x.pts ? 0.3 : 0.02, x.pts ? 1 : -0.6)}<div><b>${esc(x.jogador.nome)}${x.mult > 1 ? '<small>de fora 2×</small>' : ''}</b><span>${x.palavras.length ? x.palavras.map((w) => (w.ok ? `<mark>${esc(w.txt)}</mark>` : `<s>${esc(w.txt)}</s>`)).join(' ') : '<s>nada</s>'}</span></div><em>+${x.pts}</em></div>`).join('')}</div>`}
       <div class="bo-lambida" aria-hidden="true">${mini(null, 0.42, 0.2)}<div class="bo-trilho">${d.pedacos.map((p, i) => `<i class="k${p.jogador.k}" style="flex:${Math.max(0.05, (i + 1 < n ? d.pedacos[i + 1].ini : d.dur) - (i ? p.ini : 0)).toFixed(3)}"></i>`).join('')}<b></b></div></div>
       <div class="bo-bts">${manda(d) ? '<button type="button" data-acao="denovo">De novo</button>' : ''}${d.cego ? '' : '<button type="button" data-acao="baixar">Baixar</button>'}${manda(d) ? `<button type="button" class="pri" data-acao="proxima">${esc(d.botao)}</button>` : esperando(d)}</div>`;
     const vezes = $$('.bo-vez', r), corpos = vezes.map((v) => $('.bo-corpo', v)), bs = d.pedacos.map((p, i) => { const b = boca(p.jogador.k, { palco: true }); corpos[i].appendChild(b.el); return b; });
     const coro = $$('.bo-coro i', r).map((i, n2) => { const b = boca(d.elenco[n2].k); i.appendChild(b.el); return b; });
     const nome = $('.bo-nome', r), etq = $('.bo-fala .bo-etq', r), pcs = $$('.bo-pc', r), part = $('.bo-part', r), lingua = $('.bo-trilho b', r), [velha, nova] = $$('.bo-tinta', r), palco = $('.bo-palco', r);
-    let atual = -1, fase = '', ult = 0, q = 0, riso = 0;
-    const letreiro = (txt) => { nome.textContent = txt; nome.className = 'bo-nome'; nome.style.fontSize = tam(txt, 5.4, 31); etq.textContent = ''; reanima(nome, 'pop'); };
+    let atual = -1, fase = '', ult = 0, q = 0, riso = 0, janela = '';
+    const poeNome = (txt, max) => { nome.textContent = txt; nome.style.fontSize = tam(txt, max, 31); nome.style.setProperty('--fl', tam(txt, 11, 52)); };
+    const letreiro = (txt) => { poeNome(txt, 5.4); nome.className = 'bo-nome'; etq.textContent = ''; reanima(nome, 'pop'); };
     const lambe = (x) => { lingua.style.transform = `translateX(${(-100 + 100 * prende(x, 0, 1)).toFixed(2)}%)`; };
     function vez(i) {
       if (i === atual) return;
@@ -441,7 +446,7 @@
       r.dataset.tom = p.tom;
       bs[i].fixa(0, pose.w, pose.s); bs[i].sob = pose.sob.slice(); bs[i].vo = 9; corpos[i].style.transform = '';
       v.classList.remove('foi'); v.style.setProperty('--lado', i % 2 ? -1 : 1); reanima(v, 'on');
-      nome.textContent = p.jogador.nome; nome.className = 'bo-nome k' + p.jogador.k; nome.style.fontSize = tam(p.jogador.nome, 5.8, 31); reanima(nome, 'pop');
+      poeNome(p.jogador.nome, 5.8); nome.className = 'bo-nome k' + p.jogador.k; reanima(nome, 'pop');
       etq.textContent = p.tom; reanima(etq, 'pop');
       velha.className = nova.className.replace('jorra', 'fica'); nova.className = 'bo-tinta k' + p.jogador.k; reanima(nova, 'jorra'); // a cor nova jorra por cima da anterior
       pcs.forEach((el, k) => { el.classList.toggle('ja', k < i); el.classList.toggle('agora', k === i); });
@@ -450,9 +455,10 @@
       vezes.forEach((v) => v.classList.remove('on', 'foi')); pcs.forEach((el) => el.classList.remove('ja', 'agora'));
       atual = -1; ult = 0; part.textContent = ''; velha.className = nova.className = 'bo-tinta'; r.dataset.tom = ''; palco.style.setProperty('--amp', 0); r.style.setProperty('--amp', 0); lambe(0);
     }
-    // sala cheia e palpites compridos: a letra da lista diminui até caber sem rolar
+    // sala cheia e palpites compridos: a letra da lista diminui até caber sem rolar (de novo, se a janela mudar)
+    const medida = () => document.body.dataset.forma + innerWidth + 'x' + innerHeight;
     function encaixa() {
-      const l = $('.bo-palps', r); if (!l || np <= 5) return;
+      const l = $('.bo-palps', r); if (!l || np <= 5) return; janela = medida();
       for (let e = 1; e >= 0.74; e -= 0.04) { l.style.fontSize = e.toFixed(2) + 'em'; if (l.scrollHeight <= l.clientHeight + 1) break; }
     }
     function poeFase(f) {
@@ -471,7 +477,7 @@
       quadro(dt, t, s) {
         if (fase === 'entrada' || fase === 'pergunta') return coro.forEach((b) => tagarela(b, dt, t, fase === 'entrada' ? 0.1 : 0.7));
         if (fase === 'fim') {
-          if (np > 5) return;
+          if (np > 5) { if (janela !== medida()) encaixa(); return; }
           const b = bs[n - 1]; riso -= dt;
           b.ao = riso > 0 && !calmo() ? 0.35 + 0.35 * Math.abs(sen(t * 11)) : 0.25; b.aw = 1.05; b.as = 1; b.aa = 0; b.al = BOCAS[b.k].lingua || 0; b.asob = [0.7, -0.3, 0];
           return b.anda(dt);
@@ -536,7 +542,7 @@
     r.classList.add('k' + d.campeoes[0].k);
     r.innerHTML = `${FUNDO}
       <div class="bo-campeao${nc > 1 ? ' varios' : ''}"><div class="bo-bcs" style="--n:${Math.min(nc, 4)}">${d.campeoes.map((j) => `<span class="k${j.k}"></span>`).join('')}</div>
-        <div><small>${d.empate ? 'empate' : 'ganhou'}</small><b style="font-size:${nc > 1 ? tam(nomes, 3.4, nomes.length > 22 ? 56 : 30) : tam(nomes, 5, 17.5)}">${esc(nomes)}</b><em>${d.pontos} ${d.pontos === 1 ? 'ponto' : 'pontos'}</em></div></div>
+        <div><small>${d.empate ? 'empate' : 'ganhou'}</small><b style="${nc > 1 ? tamanhos(tam(nomes, 3.4, nomes.length > 22 ? 56 : 30), tam(nomes, 6.4, nomes.length > 22 ? 104 : 54)) : tamanhos(tam(nomes, 5, 17.5), tam(nomes, 11, 54))}">${esc(nomes)}</b><em>${d.pontos} ${d.pontos === 1 ? 'ponto' : 'pontos'}</em></div></div>
       ${d.resto.length ? `<div class="bo-resto">${d.resto.map((x) => `<span class="k${x.jogador.k}"><b>${esc(x.jogador.nome)}</b>${x.pontos}</span>`).join('')}</div>` : ''}
       <div class="bo-lista">${d.fitas.map((f) => `<div class="bo-ft${f.melhor ? ' melhor' : ''}">${play(f.i, mudo(f))}<div class="bo-esc"><span>${esc(f.texto)}</span>${f.melhor ? `<small>mais engraçada · ${f.votos} ${f.votos === 1 ? 'voto' : 'votos'}</small>` : ''}</div>${f.melhor ? BEIJO : ''}<button type="button" class="bo-play vaz" data-baixa="${f.i}" aria-label="Baixar"${mudo(f) ? ' disabled' : ''}>${DESCE}</button></div>`).join('')}</div>
       ${d.sala ? `<div class="bo-bts"><button type="button" data-acao="apagar">Sair</button>${manda(d) ? '<button type="button" class="pri" data-acao="denovo">Jogar de novo</button>' : esperando(d)}</div>` : cta('apagar', 'Apagar áudios')}`;

@@ -42,6 +42,12 @@
       <text x="22" y="62" font-family="Space Mono,monospace" font-weight="700" font-size="11" class="vx">VU</text>
       <path class="agulha vt" d="M60 62L60 13" stroke-width="2.2" stroke-linecap="round"/><circle class="vx" cx="60" cy="62" r="5.5"/></svg>`;
   };
+  // onda gravada na fita: só aparece no computador. O desenho sai do lugar do pedaço, então é o mesmo a cada vez
+  const onda = (k, w) => {
+    const n = Math.max(5, Math.round(w / 0.62)); let p = '', x = 17 + k * 131;
+    for (let i = 0; i < n; i++) { x = (x * 73 + 41) % 1009; const a = Math.sin(Math.PI * (i + 0.5) / n) ** 0.6 * (0.25 + 0.75 * Math.abs(Math.sin(i * 0.55 + k * 2))) * (0.55 + 0.45 * x / 1009) * 46 + 2; p += `M${i * 10 + 2} ${(50 - a).toFixed(1)}h6v${(a * 2).toFixed(1)}h-6z`; }
+    return `<svg class="ra-onda so-largo" viewBox="0 0 ${n * 10} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${p}"/></svg>`;
+  };
   const EQ = '<span class="ra-eq"><i></i><i></i><i></i><i></i></span>';
   const SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1l2.1-2.1M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const LUA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4a8.6 8.6 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
@@ -80,7 +86,7 @@
     r.innerHTML = `
       <form class="ra-ini" data-form="sala">
         <div class="ra-painel"><h1 class="ra-logo">${EQ}Boca a Boca</h1>
-          <div class="ra-dial">${NUMS}<input name="codigo" maxlength="9" placeholder="código" value="${esc(d.codigo || '')}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Código da sala" hidden><b class="ra-cod" hidden>${esc(d.codigo || '')}</b><i class="ra-pont"></i></div></div>
+          <div class="ra-dial">${NUMS}<input name="codigo" maxlength="9" placeholder="código" value="${esc(d.codigo || '')}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Código da sala" hidden><b class="ra-cod" hidden>${esc(d.codigo || '')}</b><i class="ra-pont"></i></div><i class="ra-giro so-largo" aria-hidden="true"></i></div>
         <div class="ra-cabine"><div class="ra-alto"></div><div class="ra-coro">${CORO.map((k) => `<span>${mic({ k })}</span>`).join('')}</div>
           <p class="ra-placa ra-recado" role="status" hidden><i></i><span></span></p></div>
         <input class="ra-nome" name="nome" maxlength="9" placeholder="nome" value="${esc(d.nome || '')}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-label="Nome">
@@ -199,7 +205,7 @@
   }
 
   function semmic(r, d) {
-    r.innerHTML = `<div class="jg-meio"><div class="ra-placa"><i></i><span>fora do ar</span></div><h2 class="jg-tit">Sem microfone</h2><p class="jg-txt">${esc(d.texto)}</p></div>
+    r.innerHTML = `<div class="ra-mudo so-largo">${mic({ k: 0 })}</div><div class="jg-meio"><div class="ra-placa"><i></i><span>fora do ar</span></div><h2 class="jg-tit">Sem microfone</h2><p class="jg-txt">${esc(d.texto)}</p></div>
       <button class="ra-cta" type="button" data-acao="falsa"><i></i>Usar voz de mentira</button><button type="button" class="jg-sec" data-acao="voltar">Voltar</button>`;
   }
 
@@ -226,7 +232,7 @@
         <div class="ra-placa"><i></i><span class="p">em espera</span><span class="g">gravando</span><span class="f">gravado</span><span class="v">não ouvi</span></div>
         <span class="ra-dymo cl">${d.i + 1}/${d.total}</span></header>
       <div class="ra-ficha"><small>leia em voz alta</small>
-        <div class="ra-pedaco" style="font-size:${Math.min(9, 27 / (txt.length * 0.56)).toFixed(2)}em">${esc(txt)}</div>
+        <div class="ra-pedaco" style="font-size:${Math.min(9, 27 / (txt.length * 0.56)).toFixed(2)}em;--n:${txt.length}">${esc(txt)}</div>
         <span class="ra-dymo g">tom: ${esc(d.pedaco.tom)}</span></div>
       ${mesa(`<div class="ra-cont">${seg(d.dur)}</div>`)}
       <button class="ra-rec" type="button" data-acao="rec" aria-label="Gravar"><i></i></button>
@@ -252,15 +258,16 @@
         ${d.fora ? `<span class="ra-dymo cl jg-fora">de fora: ${esc(d.fora.nome)}</span>` : ''}
       </div>
       ${mesa()}
-      <div class="ra-janela"><div class="ra-fitona">${ps.map((x) => `<div class="ra-seg" style="--c:${cor(x.jogador)}"><b>${cego ? '' : esc(x.txt)}</b></div>`).join('')}</div><i class="ra-cabeca"></i></div>
-      <div class="ra-letreiro"><p class="l1"></p><p class="l2">${cego ? '' : esc(d.texto)}</p></div>
+      <div class="ra-janela"><div class="ra-fitona">${ps.map((x) => `<div class="ra-seg" style="--c:${cor(x.jogador)}"><em class="ra-dono so-largo">${esc(x.jogador.nome)}</em><b>${cego ? '' : esc(x.txt)}</b></div>`).join('')}</div><i class="ra-cabeca"></i></div>
+      <div class="ra-letreiro"><p class="l1"></p><p class="l2" style="--n:${cego ? 1 : d.texto.length || 1}">${cego ? '' : esc(d.texto)}</p></div>
       <div class="jg-ctrl on">${manda(d) ? '<button type="button" data-acao="denovo">de novo</button>' : ''}${cego ? '' : '<button type="button" data-acao="baixar">baixar</button>'}${manda(d) ? `<button type="button" class="pri" data-acao="proxima">${esc(d.botao)}</button>` : espe(d)}</div>`;
     const um = $$('.ra-um', r), segs = $$('.ra-seg', r), fitona = $('.ra-fitona', r), solo = $('.ra-solo', r), cab = $('.ra-cabine', r);
     const quemB = $('.ra-quem b', r), quemT = $('.ra-quem .ra-dymo', r), l1 = $('.l1', r), ag = agulha($('.agulha', r));
     // cada trecho da fita tem a largura do seu tempo, mas nunca menor que o texto do pedaço (gravações aparadas são curtas)
     const fimDe = (k) => (k + 1 < ps.length ? ps[k + 1].ini : d.dur);
     const larg = ps.map((x, k) => Math.max((fimDe(k) - x.ini) * PX, cego ? 0 : x.txt.length * 1.4 + 2.4)), acum = [0];
-    larg.forEach((w, k) => { acum.push(acum[k] + w); segs[k].style.width = w.toFixed(2) + 'em'; });
+    larg.forEach((w, k) => { acum.push(acum[k] + w); segs[k].style.width = w.toFixed(2) + 'em'; segs[k].insertAdjacentHTML('afterbegin', onda(k, w)); });
+    fitona.style.setProperty('--tot', acum[acum.length - 1].toFixed(2)); // no computador a fita inteira aparece no fim
     const lugar = (t) => { let i = 0; while (i + 1 < ps.length && ps[i + 1].ini <= t) i++; return acum[i] + Math.max(0, Math.min(1, (t - ps[i].ini) / (fimDe(i) - ps[i].ini))) * larg[i]; };
     const rola = (x) => { fitona.style.transform = `translateX(${(-x).toFixed(3)}em)`; };
     let ex = PADRAO;
@@ -309,7 +316,7 @@
     r.innerHTML = `
       <header class="ra-topo"><span class="ra-logo p">Boca a Boca</span><span class="ra-dymo cl">rodada ${d.rodada + 1}/${d.rodadas}</span></header>
       <h2 class="jg-tit">Placar</h2>
-      <div class="jg-linhas${d.linhas.length > 7 ? ' muitos' : ''}">${d.linhas.map((l, k) => `<div class="jg-lin" style="--c:${cor(l.jogador)};--w:${(l.frac * 100).toFixed(1)}%;--k:${k}"><span class="jg-mm">${mic(l.jogador)}</span><div><b>${esc(l.jogador.nome)}</b><i></i></div><em>${l.pontos}</em><small>+${l.ganho}</small></div>`).join('')}</div>
+      <div class="jg-linhas${d.linhas.length > 7 ? ' muitos' : ''}">${d.linhas.map((l, k) => `<div class="jg-lin" style="--c:${cor(l.jogador)};--w:${(l.frac * 100).toFixed(1)}%;--f:${l.frac.toFixed(3)};--k:${k}"><span class="jg-mm">${mic(l.jogador)}</span><div><b>${esc(l.jogador.nome)}</b><i></i></div><em>${l.pontos}</em><small>+${l.ganho}</small></div>`).join('')}</div>
       ${manda(d) ? `<button class="ra-cta" type="button" data-acao="seguir"><i></i>${esc(d.botao)}</button>` : espe(d)}`;
   }
 
@@ -334,7 +341,7 @@
     return { quadro(dt, t) { mexe(svg, Math.sin(t * 4) * 8, 0.5 + 0.5 * Math.sin(t * 7)); } };
   }
 
-  function espera(r, d) { r.innerHTML = `<p class="jg-peq">${esc(d.texto)}</p>`; }
+  function espera(r, d) { r.innerHTML = `<div class="so-largo">${rolo()}</div><p class="jg-peq">${esc(d.texto)}</p><div class="so-largo">${rolo()}</div>`; }
 
   (window.Peles = window.Peles || {}).radio = {
     nome: 'Rádio',

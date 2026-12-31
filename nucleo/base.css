@@ -1,0 +1,40 @@
+/* Só o que não é de tema: reset, palco e barra da demonstração. O resto é da pele (temas/CONTRATO.md). */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bb-fundo,#0e0e10);color:var(--bb-tinta,#fff);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:inherit;border:0;outline:0;background:none;min-width:0;user-select:text;-webkit-user-select:text}
+[hidden]{display:none !important}
+
+/* 1em = 10px num celular de 384px de largura; encolhe junto se a tela for baixa */
+.tela{position:fixed;inset:0;margin:auto;max-width:480px;container-type:size;overflow:hidden}
+.quadro{position:absolute;inset:0;display:flex;flex-direction:column;font-size:min(calc(100cqw / 38.4),calc(100cqh / 70));line-height:1.15}
+#palco{position:relative;flex:1;min-height:0;overflow:hidden}
+.jg{position:absolute;inset:0}
+
+/* barra da demonstração */
+#demo{flex:none;height:3.6em;background:var(--bb-tinta);color:var(--bb-fundo);display:flex;align-items:center;gap:.8em;padding:0 1.2em;font-family:ui-monospace,monospace}
+#demo b{font-size:1.2em;letter-spacing:.12em;text-transform:uppercase;flex:1;display:flex;align-items:center;gap:.6em}
+#demo b::before{content:"";width:.7em;height:.7em;border-radius:50%;background:var(--bb-destaque)}
+#demo button{position:relative;font-size:1.15em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:color-mix(in srgb,var(--bb-fundo) 20%,transparent);border-radius:9em;padding:.4em 1em}
+#demo button::after{content:"";position:absolute;inset:-.6em 0}
+
+/* barra de "reconectando": por cima da tela, sem empurrar o palco */
+#rede{position:absolute;left:0;right:0;top:0;z-index:20;height:3.6em;background:var(--bb-tinta);color:var(--bb-fundo);display:flex;align-items:center;justify-content:center;gap:.8em;font-family:ui-monospace,monospace}
+#rede b{font-size:1.2em;letter-spacing:.12em;text-transform:uppercase}
+#rede i{width:.9em;height:.9em;border-radius:50%;background:var(--bb-destaque);animation:bb-rede 1s ease-in-out infinite alternate}
+#rede button{position:absolute;right:1em;font-size:1.15em;font-weight:700;text-transform:uppercase;background:color-mix(in srgb,var(--bb-fundo) 20%,transparent);border-radius:9em;padding:.4em 1em}
+#rede button::after{content:"";position:absolute;inset:-.6em 0}
+@keyframes bb-rede{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){#rede i{animation:none}}
+
+/* telas de reserva (nucleo/reserva.js) */
+.reserva{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em;padding:2em;background:var(--bb-fundo);color:var(--bb-tinta);font-family:system-ui,sans-serif}
+.reserva :is(p,ul,button,input){font-size:1.6em}
+.reserva :is(p,ul) :is(button,li){font-size:1em}
+.reserva h1{font-size:3.6em}
+.reserva form{display:flex;flex-direction:column;gap:1em;width:100%}
+.reserva :is(input,button){min-height:2.75em;padding:.4em .8em;border-radius:.5em;box-shadow:inset 0 0 0 .1em currentColor}
+.reserva :is([type=submit],[aria-pressed=true]){background:var(--bb-tinta);color:var(--bb-fundo)}
+.reserva button:disabled{opacity:.4}
+.reserva p{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em;min-height:1.2em}
